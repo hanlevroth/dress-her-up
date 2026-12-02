@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dress Her Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sugary dress-up game that slowly turns out to be rigged; playful surface, pointed underneath
+   IDEA: a paper-doll dress-up game whose every outfit comes with a store hang tag
+   PICTURE: the doll on a pink stage, wearing the chosen outfit, a white hang tag swinging from her wrist
+   COLOUR and TYPE: bubblegum pink ground, deep plum ink, hot coral accent; Shrikhand titles, DM Sans body
+   LAYOUT: doll stage and choices side by side, stacked on phones; family quotes unlock with certain outfits */
+:root{color-scheme:light dark;--bg:light-dark(#f9d3df,#2a0f22);--panel:light-dark(#fff4f7,#3d1832);--ink:light-dark(#3b1430,#fbe4ec);--soft:light-dark(#7a4a68,#d9a9c2);--hot:light-dark(#d92b5a,#ff6f93);--line:light-dark(#3b1430,#fbe4ec);--tag:#fffdf9;--tagink:#3b1430}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,8vw,64px)}h2{font-size:clamp(28px,5vw,42px)}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,48px) max(4vw,16px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-family:Shrikhand,serif;font-size:22px}
+.pips{display:flex;gap:6px}.pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.pip.on{background:var(--hot);border-color:var(--hot)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.stage{background:var(--panel);border:3px solid var(--line);border-radius:28px;aspect-ratio:4/5;position:relative;overflow:hidden;box-shadow:8px 8px 0 var(--line)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.era{font-weight:700;color:var(--hot);letter-spacing:.02em;margin:0 0 4px}
+.place{color:var(--soft);margin:0 0 14px}
+.q{font-size:20px;font-weight:600;margin:14px 0 12px}
+.opts{display:grid;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:12px 16px;min-height:64px;transition:transform .15s}
+.opt:hover,.opt:focus-visible{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--hot);outline:none}
+.opt[disabled]{cursor:default;opacity:.45;transform:none;box-shadow:none}
+.opt.pick{opacity:1;border-color:var(--hot);box-shadow:4px 4px 0 var(--hot)}
+.sw{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+.result{margin-top:18px;border-left:6px solid var(--hot);padding:4px 0 4px 16px;display:none}
+.result.show{display:block}
+.result b{font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;border:3px solid var(--line);background:var(--hot);color:#fff;font-weight:700;font-size:18px;box-shadow:4px 4px 0 var(--line);margin-top:18px}
+.btn:hover,.btn:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line);outline:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:28px;padding:clamp(22px,5vw,56px);box-shadow:8px 8px 0 var(--line);max-width:820px;margin:0 auto}
+.quote{font-size:clamp(22px,3.6vw,32px);line-height:1.3;font-weight:600;margin:16px 0}
+.who{color:var(--soft);font-weight:600}
+.fact{background:var(--bg);border-radius:16px;padding:14px 18px;margin-top:16px;font-size:16px}
+.fact b{color:var(--hot)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center}
+.intro p{max-width:58ch}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.mini{background:var(--tag);color:var(--tagink);border:2px solid var(--tagink);border-radius:8px 8px 8px 22px;padding:8px 14px 8px 26px;position:relative;font-weight:700;font-size:15px}
+.mini::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:2px solid var(--tagink)}
+.mini small{display:block;font-weight:400;font-size:13px}
+.score{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0}
+.score div{font-size:15px;color:var(--soft)}.score b{display:block;font-family:Shrikhand,serif;font-size:48px;color:var(--ink);font-weight:400;line-height:1}
+.hint{color:var(--soft);font-size:15px}
+.voice{margin:16px 0;padding:14px 18px;border:3px dashed var(--hot);border-radius:18px}.voice .quote{font-size:clamp(18px,2.6vw,22px);margin:6px 0}.price{display:inline-block;background:var(--tag);color:var(--tagink);border:2px solid var(--tagink);border-radius:6px;padding:0 8px;font-weight:700;font-size:15px;margin-left:6px}.src{font-size:14px;color:var(--soft);margin-top:28px}.src li{margin:4px 0}
+#tagHit{cursor:crosshair}
+.swing{transform-origin:var(--ox) var(--oy);animation:sw 1.4s ease-out}
+@keyframes sw{0%{transform:rotate(-24deg)}35%{transform:rotate(14deg)}65%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+.fall{transition:transform 1.2s cubic-bezier(.5,0,.8,.4),opacity 1.2s;transform:translate(30px,420px) rotate(70deg);opacity:0}
+.hide{display:none!important}
+@media(max-width:760px){.game,.intro{grid-template-columns:1fr}.stage{max-width:420px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.swing{animation:none}.fall{transition:none}.opt,.btn{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite">
+  <noscript>This game needs JavaScript to play.</noscript>
+</main>
+<script>
+{
+const app = document.getElementById('app');
+const SKIN = '#c98f6b', HAIR = '#3a2219';
+
+/* ---------- content ---------- */
+const ROUNDS = [
+ {era:'1927', place:'New York City', setup:'She’s just been paid for her first week at the garment shop, and she’s going out tonight. What does she put on?',
+  opts:[
+   {txt:'The newest American dress and red lipstick', o:{kind:'dress',top:'#2f7a8c',bot:'#2f7a8c',hat:'cloche',lips:true}, tag:'TOO FLASHY', p:15, sub:'All that makeup? She’s embarrassing all of us.'},
+   {txt:'A plain shirtwaist, no makeup', o:{kind:'skirt',top:'#f4efe6',bot:'#5a4a42'}, tag:'GREENHORN', p:2, sub:'She looks like she just got off the boat.'},
+   {txt:'Her mother’s dress from the old country', o:{kind:'dress',top:'#6b4b3a',bot:'#6b4b3a',scarf:true}, tag:'OLD-WORLD', p:0, sub:'She’ll never be a real American dressed like that.'}],
+  fact:'<b>The “Ghetto Girl.”</b> In the 1920s, young Jewish women who spent their wages on American fashion were called loud and showy, sometimes by Jewish newspapers themselves. A 1927 cartoon in the <i>Jewish Daily Forward</i> pokes fun at a made-up daughter standing next to her old-world father.'},
+ {era:'1955', place:'The suburbs', setup:'She’s home from college for the summer, and her mother has invited the neighbors over for dinner. What does she wear?',
+  opts:[
+   {txt:'A cashmere twinset and pearls', o:{kind:'skirt',top:'#e7a6bd',bot:'#4b3f63',pearls:true}, tag:'SPOILED', p:45, sub:'Her father really does give her anything she wants.'},
+   {txt:'A practical housedress', o:{kind:'dress',top:'#9fb8a2',bot:'#9fb8a2',apron:true}, tag:'FRUMPY', p:3, sub:'No wonder she doesn’t have a boyfriend yet.'},
+   {txt:'A full skirt and saddle shoes', o:{kind:'skirt',top:'#ffffff',bot:'#d94c6a',full:true}, tag:'SHALLOW', p:15, sub:'Does she ever think about anything besides clothes?', v:'aunt'}],
+  fact:'<b>Written into novels.</b> In the 1950s, Jewish male writers turned her into a character. Herman Wouk published <i>Marjorie Morningstar</i> in 1955, and four years later Philip Roth gave readers Brenda Patimkin in <i>Goodbye, Columbus</i>, a rich girl from Short Hills, NJ, who is often called the first “JAP.” Historian Riv-Ellen Prell connects the stereotype to anxieties about money and belonging as Jewish families moved into the middle class.'},
+ {era:'1987', place:'A college campus', setup:'It’s the first week of freshman year, and everyone is sizing each other up. What does she show up in?',
+  opts:[
+   {txt:'Designer jeans and a logo sweater', o:{kind:'pants',top:'#f2c14e',bot:'#2c4a7a',logo:true}, tag:'JAP', p:90, sub:'Guess Daddy paid for those, too.'},
+   {txt:'A campus bookstore sweatshirt', o:{kind:'pants',top:'#7c2a3c',bot:'#3c3c48',logo:true}, tag:'TRYING TOO HARD', p:25, sub:'She really wants everyone to know she got in.'},
+   {txt:'A thrifted flannel', o:{kind:'pants',top:'#a33b2e',bot:'#4a5a6e',plaid:true}, tag:'FAKING IT', p:4, sub:'Please, her parents are loaded. Who is she kidding?', v:'mom'}],
+  fact:'<b>“JAP-baiting.”</b> By the late ’80s, the joke had turned into harassment on college campuses, with “Slap a JAP” T-shirts and housing ads that said “No JAPs.” One Jewish sorority got stuck with the nickname “Spend Daddy’s Tuition.”'},
+ {era:'2005', place:'The mall, bat mitzvah season', setup:'Her friends want to spend Saturday at the mall. What does she throw on?',
+  opts:[
+   {txt:'A velour tracksuit', o:{kind:'track',top:'#c84f8f',bot:'#c84f8f'}, tag:'MATERIALISTIC', p:180, sub:'Did she use her dad’s credit card for that?'},
+   {txt:'Jeans and a plain hoodie', o:{kind:'pants',top:'#8aa0b8',bot:'#2c4a7a',hood:true}, tag:'BASIC', p:40, sub:'She’s cute, I guess, but she’s not one of us.', v:'friend'},
+   {txt:'A dress from the sale rack', o:{kind:'dress',top:'#f08a5d',bot:'#f08a5d'}, tag:'CHEAP', p:20, sub:'Oh, she couldn’t get the real one?'}],
+  fact:'<b>The uniform keeps changing.</b> In the ’50s it was cashmere sweaters, in the ’80s it was Calvin Klein jeans, and by the 2000s it was Juicy tracksuits. The clothes keep changing, but the accusation stays the same.'},
+ {era:'Now', place:'Sleepaway camp', setup:'Tonight is the camp social, and the whole bunk is getting ready together. What does she pick?',
+  opts:[
+   {txt:'A matching sweat set', o:{kind:'track',top:'#b9a6e0',bot:'#b9a6e0',stripe:true}, tag:'SUCH A JAP', p:168, sub:'You know those sweatpants cost $168, right?'},
+   {txt:'A ruffly floral skirt', o:{kind:'skirt',top:'#ffffff',bot:'#f4a3b6',full:true,ruffle:true}, tag:'PRINCESS', p:250, sub:'She dresses like she thinks she’s royalty.'},
+   {txt:'Basketball shorts and a cap', o:{kind:'shorts',top:'#3a6ea5',bot:'#222831',cap:true}, tag:'TRYING SO HARD', p:30, sub:'She’s trying way too hard not to look like a JAP.'}],
+  fact:'<b>Today’s uniform.</b> In the <i>Forward</i>, Jamie Lauren Keiles traces the look to today’s Aviator Nation and Free City sweat sets, where a single pair of sweatpants can cost $168.'}
+];
+const VOICES = {
+ aunt:{who:'My aunt', q:'In my (young) mind, I took ‘princess’ as a complimentary, almost magical word. It did not depend upon your religion: you were a JAP if you were in the ‘in crowd.’'},
+ mom:{who:'My mom', q:'It meant the cool girls. I didn’t know it was negative. I wanted to be a JAP because they were popular and had the nice clothes. I was not popular and my mom was not into spending money on clothes, so I got knock-offs and hand-me-downs.'},
+ friend:{who:'My friend', q:'I was a tomboy growing up… I was like, I never wanna be a JAP. I wanna avoid that at all costs.'}
+};
+const money = n => n===0 ? 'Free (hand-me-down)' : '$'+n.toLocaleString();
+const VORDER = ['aunt','mom','friend'];
+let heard = new Set();
+const voiceCard = (k, label) => { const v = VOICES[k]; return `<div class="voice">${label?`<p class="era">${label}</p>`:''}<p class="quote">“${v.q}”</p><p class="who">— ${v.who}</p></div>`; };
+
+/* ---------- doll ---------- */
+function doll(o, tag, cut){
+  o = o || {kind:'slip',top:'#ffffff',bot:'#ffffff'};
+  let c = '';
+  // shadow + stand
+  c += `<ellipse cx="200" cy="468" rx="92" ry="14" fill="#000" opacity=".12"/>`;
+  // hair back
+  c += `<path d="M152 92c-4-46 24-70 48-70s54 22 50 70c6 40-2 70-14 82h-72c-12-12-18-44-12-82z" fill="${HAIR}"/>`;
+  // legs
+  c += `<path d="M178 300l-6 150h16l12-140 12 140h16l-6-150z" fill="${SKIN}"/>`;
+  // arms
+  c += `<path d="M150 150c-18 20-26 70-22 118l14 2c2-40 8-74 22-96z" fill="${SKIN}"/>`;
+  c += `<path d="M250 150c18 20 26 70 22 118l-14 2c-2-40-8-74-22-96z" fill="${SKIN}"/>`;
+  // neck + head
+  c += `<rect x="188" y="108" width="24" height="34" rx="8" fill="${SKIN}"/>`;
+  c += `<ellipse cx="200" cy="86" rx="38" ry="44" fill="${SKIN}"/>`;
+  // face
+  c += `<circle cx="186" cy="84" r="4" fill="#2a1a14"/><circle cx="214" cy="84" r="4" fill="#2a1a14"/>`;
+  c += `<path d="M190 106q10 8 20 0" stroke="${o.lips?'#c2183f':'#8a4b3a'}" stroke-width="${o.lips?5:3}" fill="none" stroke-linecap="round"/>`;
+  c += `<circle cx="178" cy="98" r="6" fill="#e8798a" opacity=".35"/><circle cx="222" cy="98" r="6" fill="#e8798a" opacity=".35"/>`;
+  // hair front
+  c += `<path d="M162 80c0-34 18-52 38-52s40 16 40 50c-14-20-30-26-40-26s-26 8-38 28z" fill="${HAIR}"/>`;
+  // clothes
+  const T=o.top,B=o.bot;
+  const torso = `<path d="M160 142h80l10 36-6 4-4 120h-80l-4-120-6-4z" fill="${T}" stroke="#3b1430" stroke-width="3"/>`;
+  if(o.kind==='dress'){
+    c += `<path d="M160 142h80l10 36-6 4 2 52 34 116H120l34-116 2-52-6-4z" fill="${T}" stroke="#3b1430" stroke-width="3"/>`;
+    if(o.apron) c += `<path d="M178 230h44l10 110h-64z" fill="#fff" opacity=".85" stroke="#3b1430" stroke-width="2"/>`;
+    if(o.scarf) c += `<path d="M154 60c10-30 82-30 92 0l6 40-12-4c-6-30-74-30-80 0l-12 4z" fill="#8a3a2e"/>`;
+  } else if(o.kind==='skirt'){
+    c += torso.replace('h-80l-4-120','h-80l-4-120');
+    const w = o.full?96:64;
+    c += `<path d="M160 236h80l${o.full?60:30} ${o.full?110:96}H${200-w-(o.full?0:0)}z" fill="${B}" stroke="#3b1430" stroke-width="3"/>`;
+    if(o.ruffle) for(let i=0;i<7;i++) c += `<circle cx="${112+i*29}" cy="346" r="12" fill="${B}" stroke="#3b1430" stroke-width="2"/>`;
+    if(o.full) c += `<path d="M140 300c20 8 100 8 120 0" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>`;
+  } else if(o.kind==='pants' || o.kind==='track'){
+    c += `<path d="M166 236h68l6 220h-28l-12-170-12 170h-28z" fill="${B}" stroke="#3b1430" stroke-width="3"/>`;
+    c += torso;
+    if(o.kind==='track'){ c += `<path d="M200 144v96" stroke="#3b1430" stroke-width="3"/>`;
+      c += `<path d="M168 240l-8 214M232 240l8 214" stroke="${o.stripe?'#fff':'#ffd1e6'}" stroke-width="6" opacity=".8"/>`; }
+    if(o.hood) c += `<path d="M168 142c-6-18 70-18 64 0" fill="${T}" stroke="#3b1430" stroke-width="3"/>`;
+    if(o.logo) c += `<rect x="182" y="176" width="36" height="22" rx="4" fill="#fff" opacity=".85"/>`;
+    if(o.plaid) for(let i=0;i<5;i++){ c += `<path d="M${164+i*18} 146v92M160 ${160+i*18}h80" stroke="#2b1a14" stroke-width="2" opacity=".35"/>`; }
+  } else if(o.kind==='shorts'){
+    c += `<path d="M164 236h72l6 86h-34l-8-40-8 40h-34z" fill="${B}" stroke="#3b1430" stroke-width="3"/>`;
+    c += torso;
+    c += `<text x="200" y="206" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="30" fill="#fff">23</text>`;
+  } else {
+    c += `<path d="M168 150h64l6 150h-76z" fill="#fff" stroke="#3b1430" stroke-width="3"/>`;
+  }
+  if(o.pearls) for(let i=0;i<9;i++) c += `<circle cx="${180+i*5}" cy="${146+Math.sin(i/8*Math.PI)*12}" r="4" fill="#fff" stroke="#bbb"/>`;
+  if(o.hat==='cloche') c += `<path d="M156 70c4-40 84-40 88 0l10 8H146z" fill="#2f7a8c" stroke="#3b1430" stroke-width="3"/>`;
+  if(o.cap) c += `<path d="M160 64c6-34 74-34 80 0zM236 60l40 8-4 8-36-4z" fill="#3a6ea5" stroke="#3b1430" stroke-width="3"/>`;
+  // shoes
+  c += `<path d="M168 452h22v12h-30zM210 452h22l8 12h-30z" fill="#3b1430"/>`;
+  // hang tag from right wrist
+  if(tag){
+    const cls = cut?'fall':'swing';
+    c += `<g id="tagHit" class="${cls}" style="--ox:266px;--oy:268px" tabindex="0" role="button" aria-label="Hang tag: ${tag.t}">
+      <path d="M266 268q8 30 22 44" stroke="#3b1430" stroke-width="2.5" fill="none"/>
+      <g transform="translate(250 300) rotate(-8)">
+        <path d="M14 0h112q10 0 10 10v86q0 10-10 10H14L0 92V14z" fill="#fffdf9" stroke="#3b1430" stroke-width="3"/>
+        <circle cx="16" cy="18" r="5" fill="none" stroke="#3b1430" stroke-width="2.5"/>
+        <text x="74" y="46" text-anchor="middle" font-family="Shrikhand,serif" font-size="${tag.t.length>12?15:tag.t.length>8?19:24}" fill="#d92b5a">${tag.t}</text>
+        <text x="74" y="74" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11" fill="#3b1430">${tag.s||''}</text>
+        ${tag.p!==undefined?`<text x="74" y="96" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" fill="#3b1430">${tag.p===0?'FREE':'$'+tag.p}</text>`:''}
+      </g></g>`;
+  }
+  return `<svg viewBox="0 10 400 480" role="img" aria-label="Paper doll${tag?' wearing a tag that says '+tag.t:''}"><rect x="0" y="10" width="400" height="480" fill="none"/>${c}</svg>`;
+}
+
+/* ---------- state ---------- */
+let round = -1, picks = [];
+const pips = () => `<div class="pips" aria-label="Round ${round+1} of 5">${ROUNDS.map((_,i)=>`<span class="pip ${i<=round?'on':''}"></span>`).join('')}</div>`;
+const top = () => `<div class="top"><span class="brand">Dress Her Up</span>${round>=0&&round<5?pips():''}</div>`;
+
+function intro(){
+  round=-1; picks=[]; heard=new Set();
+  app.innerHTML = `${top()}<div class="intro">
+   <div><h1>Dress Her Up</h1>
+    <p class="quote" style="font-size:22px">A dress-up game across a hundred years of the “Jewish American Princess.”</p>
+    <p>You’ll pick her outfit in five different decades, from 1927 to now. Every outfit comes with a tag, so see if you can find one that doesn’t get her labeled.</p>
+    <button class="btn" id="go">Start dressing</button></div>
+   <div class="stage">${doll(null)}</div></div>`;
+  document.getElementById('go').onclick = () => { round=0; play(); };
+}
+
+function play(){
+  const r = ROUNDS[round];
+  app.innerHTML = `${top()}<div class="game">
+    <div class="stage" id="stage">${doll(null)}</div>
+    <div><p class="era">${r.era}</p><h2>${r.place}</h2>
+      <p class="q">${r.setup}</p>
+      <div class="opts">${r.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="sw" style="background:${o.o.top}"></span><span>${o.txt}</span></button>`).join('')}</div>
+      <div class="result" id="res"></div></div></div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
+}
+
+function choose(i){
+  const r = ROUNDS[round], o = r.opts[i];
+  picks.push({era:r.era, tag:o.tag, sub:o.sub, o:o.o, p:o.p});
+  document.getElementById('stage').innerHTML = doll(o.o,{t:o.tag,s:' ',p:o.p});
+  app.querySelectorAll('.opt').forEach(b => { b.disabled = true; if(+b.dataset.i===i) b.classList.add('pick'); });
+  const res = document.getElementById('res');
+  res.innerHTML = `<b>Tagged: ${o.tag}</b> <span class="price">${money(o.p)}</span><br><i>“${o.sub}”</i><div class="fact">${r.fact}</div>
+    <button class="btn" id="next">${round<4?'Next decade':'See her tags'}</button>`;
+  res.classList.add('show');
+  const nx = document.getElementById('next'); nx.focus({preventScroll:true});
+  nx.onclick = advance;
+}
+const shortSub = s => s.length>26 ? s.slice(0,24).replace(/\s\S*$/,'')+'…' : s;
+
+function advance(){ round++; if(round<5) play(); else voices(); }
+
+function voices(){
+  app.innerHTML = `${top()}<div class="card"><p class="era">Before you see her tags</p><h2>The women behind this game</h2>
+    <p>The tags in this game came from somewhere real. I asked some of the women in my life what the word meant to them when they were growing up.</p>
+    ${VORDER.map(k=>voiceCard(k, '')).join('')}
+    <p class="fact"><b>My mom and aunt wanted in, and my friend wanted out.</b> Either way, the label got to decide what a girl was supposed to want.</p>
+    <button class="btn" id="next">See her tags</button></div>`;
+  document.getElementById('next').onclick = score;
+}
+
+function score(){
+  const total = picks.reduce((t,p)=>t+p.p,0);
+  const lo = ROUNDS.reduce((t,r)=>t+Math.min(...r.opts.map(o=>o.p)),0), hi = ROUNDS.reduce((t,r)=>t+Math.max(...r.opts.map(o=>o.p)),0);
+  app.innerHTML = `${top()}<div class="card"><h2>Her tags</h2>
+    <div class="score"><div><b>5</b>outfits chosen</div><div><b>$${total.toLocaleString()}</b>total spent</div><div><b>0</b>labels avoided</div></div>
+    <div class="tags">${picks.map(p=>`<span class="mini">${p.tag}<small>${p.era} · ${p.p===0?'free':'$'+p.p}</small></span>`).join('')}</div>
+    <p class="fact"><b>It didn’t matter what she spent.</b> Picking the cheapest outfit every round would have cost $${lo}, and picking the most expensive would have cost $${hi.toLocaleString()}, but she gets labeled either way. If she spends too much she’s spoiled, and if she spends too little she’s cheap or faking it.</p>
+    <p>Fancy, plain, cheap, or trying not to care, every outfit got a label, because there was never a right answer. The stereotype was never really about clothes; it’s about whether a Jewish girl is allowed to <i>want</i> things, like money, attention, or power, without being mocked for it.</p>
+    <p class="fact"><b>Rewriting the tag.</b> Some women are trying to reclaim the word. TikTok creator Chloe Hechter, quoted in the <i>Forward</i>, defines a Jewish American Princess as “a headstrong, confident Jewish woman who knows what she’s worth.” But if the clothes on the tag stay the same, has the label really changed?</p>
+    <button class="btn" id="next">One more round</button></div>`;
+  document.getElementById('next').onclick = finale;
+}
+
+function finale(){
+  const last = picks[picks.length-1];
+  app.innerHTML = `${top()}<div class="game">
+    <div class="stage" id="stage">${doll(last.o,{t:last.tag,s:'Click to cut',p:last.p})}</div>
+    <div><p class="era">Final round</p><h2>No outfit this time, just a pair of scissors.</h2>
+      <p class="q">Click the tag (or the button) to cut it off.</p>
+      <button class="btn" id="cut">✂ Cut the tag</button>
+      <div class="result" id="res"></div></div></div>`;
+  const doCut = () => {
+    const g = document.getElementById('tagHit'); if(!g || g.dataset.done) return;
+    g.dataset.done = 1; g.classList.remove('swing'); requestAnimationFrame(()=>g.classList.add('fall'));
+    document.getElementById('cut').classList.add('hide');
+    const res = document.getElementById('res');
+    res.innerHTML = `<p class="quote">You can’t dress your way out of a stereotype.</p>
+      <p><b>So keep the sweatshirt, and cut off the label.</b></p>
+      <button class="btn" id="again">Play again</button> <button class="btn ghost" id="about">About this game</button>`;
+    res.classList.add('show');
+    document.getElementById('again').onclick = intro;
+    document.getElementById('about').onclick = about;
+  };
+  document.getElementById('cut').onclick = doCut;
+  const g = document.getElementById('tagHit');
+  g.addEventListener('click', doCut);
+  g.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); doCut(); } });
+}
+
+function about(){
+  round = 5;
+  app.innerHTML = `${top()}<div class="card"><h2>About this game</h2>
+      <p>This game follows the stereotype through a century of clothes, and through three generations of women I know: my mom and aunt, who grew up wanting the label, and a friend who grew up avoiding it. Its structure is inspired by Amy Kurzweil’s graphic memoir <i>Flying Couch</i>, which tells the stories of three generations of Jewish women.</p>
+   <p>It is built so you can’t win, because the stereotype works the same way. It sits where antisemitic tropes about Jews and money meet misogyny (what Kimberlé Crenshaw calls intersectionality), and it polices what Jewish women are allowed to want.</p>
+   <p class="hint">Created by Hannah Levine-Rothfeld for Money, Sex, Power, Duke University, Fall 2026. Quotes shared with permission.</p>
+   <p class="hint">Prices are rough estimates of what each outfit would have cost at the time, except the $168 sweatpants, which comes from the <i>Forward</i>.</p>
+   <ul class="src">
+    <li>Beck, Evelyn Torton. “From ‘Kike’ to ‘JAP’: How Misogyny, Anti-Semitism, and Racism Construct the ‘Jewish American Princess.’”</li>
+    <li>Crenshaw, Kimberlé. “Mapping the Margins: Intersectionality, Identity Politics, and Violence against Women of Color.” <i>Stanford Law Review</i> 43, no. 6 (1991).</li>
+    <li>Keiles, Jamie Lauren. Essay on the “JAP” uniform. <i>Forward</i>.</li>
+    <li>Kurzweil, Amy. <i>Flying Couch: A Graphic Memoir</i>. Catapult, 2016.</li>
+    <li>Prell, Riv-Ellen. <i>Fighting to Become Americans: Jews, Gender, and the Anxiety of Assimilation</i>. Beacon Press, 1999.</li>
+    <li>Roth, Philip. <i>Goodbye, Columbus</i>. 1959. Wouk, Herman. <i>Marjorie Morningstar</i>. 1955.</li>
+   </ul>
+   <button class="btn" id="again">Play again</button></div>`;
+  document.getElementById('again').onclick = intro;
+}
+
+intro();
+}
+</script>
+</body>
+</html>
