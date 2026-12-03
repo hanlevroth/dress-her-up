@@ -105,7 +105,7 @@ const ROUNDS = [
    {txt:'A matching sweat set', o:{kind:'track',top:'#b9a6e0',bot:'#b9a6e0',stripe:true}, tag:'SUCH A JAP', p:168, sub:'You know those sweatpants cost $168, right?'},
    {txt:'A ruffly floral skirt', o:{kind:'skirt',top:'#ffffff',bot:'#f4a3b6',full:true,ruffle:true}, tag:'PRINCESS', p:250, sub:'She dresses like she thinks she’s royalty.'},
    {txt:'Basketball shorts and a cap', o:{kind:'shorts',top:'#3a6ea5',bot:'#222831',cap:true}, tag:'TRYING SO HARD', p:30, sub:'She’s trying way too hard not to look like a JAP.'}],
-  fact:'<b>Today’s uniform.</b> In the <i>Forward</i>, Jamie Lauren Keiles traces the look to today’s Aviator Nation and Free City sweat sets, where a single pair of sweatpants can cost $168.'}
+  fact:'<b>Today’s uniform.</b> In the <i>Forward</i>, Sarah Diaz, drawing on reporting by Jamie Lauren Keiles, traces the look to today’s Aviator Nation and Free City sweat sets, where a single pair of sweatpants can cost $168.'}
 ];
 const VOICES = {
  aunt:{who:'My aunt', q:'In my (young) mind, I took ‘princess’ as a complimentary, almost magical word. It did not depend upon your religion: you were a JAP if you were in the ‘in crowd.’'},
@@ -282,17 +282,19 @@ function finale(){
 function about(){
   round = 5;
   app.innerHTML = `${top()}<div class="card"><h2>About this game</h2>
-      <p>This game follows the stereotype through a century of clothes, and through three generations of women I know: my mom and aunt, who grew up wanting the label, and a friend who grew up avoiding it. Its structure is inspired by Amy Kurzweil’s graphic memoir <i>Flying Couch</i>, which tells the stories of three generations of Jewish women.</p>
+      <p>This game follows the stereotype through a century of clothes, and through multiple generations of women I know: my mom and aunt, who grew up wanting the label, and a friend who grew up avoiding it. Its structure is inspired by Amy Kurzweil’s graphic memoir <i>Flying Couch</i>, which tells the stories of three generations of Jewish women.</p>
    <p>It is built so you can’t win, because the stereotype works the same way. It sits where antisemitic tropes about Jews and money meet misogyny (what Kimberlé Crenshaw calls intersectionality), and it polices what Jewish women are allowed to want.</p>
    <p class="hint">Created by Hannah Levine-Rothfeld for Money, Sex, Power, Duke University, Fall 2026. Quotes shared with permission.</p>
    <p class="hint">Prices are rough estimates of what each outfit would have cost at the time, except the $168 sweatpants, which comes from the <i>Forward</i>.</p>
    <ul class="src">
-    <li>Beck, Evelyn Torton. “From ‘Kike’ to ‘JAP’: How Misogyny, Anti-Semitism, and Racism Construct the ‘Jewish American Princess.’”</li>
-    <li>Crenshaw, Kimberlé. “Mapping the Margins: Intersectionality, Identity Politics, and Violence against Women of Color.” <i>Stanford Law Review</i> 43, no. 6 (1991).</li>
-    <li>Keiles, Jamie Lauren. Essay on the “JAP” uniform. <i>Forward</i>.</li>
+    <li>Beck, Evelyn Torton. “From ‘Kike’ to ‘JAP’: How Misogyny, Anti-Semitism, and Racism Construct the ‘Jewish American Princess.’” In <i>Race, Class, and Gender</i>, edited by Margaret L. Andersen and Patricia Hill Collins, 87–95. Wadsworth, 1992.</li>
+    <li>Crenshaw, Kimberlé. “Demarginalizing the Intersection of Race and Sex.” <i>University of Chicago Legal Forum</i> 1989, no. 1 (1989): 139–67.</li>
+    <li>Diaz, Sarah. “Whether It’s Viral Dot Cakes or Love Shack Fancy Skirts, Chloe Hechter Wants You to Know That ‘Jewish-American Princesses Did It First.’” <i>Forward</i>, June 15, 2026.</li>
+    <li>Federici, Silvia. <i>Caliban and the Witch: Women, the Body and Primitive Accumulation</i>. Autonomedia, 2004.</li>
     <li>Kurzweil, Amy. <i>Flying Couch: A Graphic Memoir</i>. Catapult, 2016.</li>
     <li>Prell, Riv-Ellen. <i>Fighting to Become Americans: Jews, Gender, and the Anxiety of Assimilation</i>. Beacon Press, 1999.</li>
-    <li>Roth, Philip. <i>Goodbye, Columbus</i>. 1959. Wouk, Herman. <i>Marjorie Morningstar</i>. 1955.</li>
+    <li>Roth, Philip. <i>Goodbye, Columbus</i>. 1959.</li>
+    <li>Wouk, Herman. <i>Marjorie Morningstar</i>. 1955.</li>
    </ul>
    <button class="btn" id="again">Play again</button></div>`;
   document.getElementById('again').onclick = intro;
